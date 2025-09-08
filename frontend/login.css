@@ -1,0 +1,153 @@
+ /* Base Styling */
+    body {
+      margin: 0;
+      font-family: 'Arial', sans-serif;
+      background-color: #000;
+      color: #fff;
+      text-align: center;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      box-sizing: border-box;
+      background-color: #000;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 2rem;
+      font-weight: bold;
+      animation: glow 2s infinite alternate;
+    }
+
+    /* Neon Red & Green Glow for Logo */
+    @keyframes glow {
+      0% {
+        color: #ff0000;
+        text-shadow: 0 0 5px #ff0000, 0 0 10px #ff0000, 0 0 20px #ff0000;
+      }
+      50% {
+        color: #00ff00;
+        text-shadow: 0 0 5px #00ff00, 0 0 10px #00ff00, 0 0 20px #00ff00;
+      }
+      100% {
+        color: #ff0000;
+        text-shadow: 0 0 5px #ff0000, 0 0 10px #ff0000, 0 0 20px #ff0000;
+      }
+    }
+
+    /* Nav Buttons */
+    .nav-buttons {
+      display: flex;
+      gap: 15px;
+    }
+
+    .nav-buttons a {
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 25px;
+      border: 1px solid #ff0000;
+      color: #fff;
+      font-size: 0.9rem;
+      transition: 0.3s;
+    }
+
+    .nav-buttons a:hover {
+      background: #ff0000;
+      color: #000;
+      box-shadow: 0 0 10px #ff0000;
+    }
+
+    /* Login Container */
+    .login-container {
+      max-width: 450px;
+      margin: 150px auto;
+      background-color: #111;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px #00ff00;
+      text-align: center;
+    }
+
+    .login-container h2 {
+      margin-bottom: 30px;
+      color: #00ff00;
+    }
+
+    /* Form Inputs */
+    .login-form input {
+      width: 100%;
+      padding: 12px 15px;
+      margin-bottom: 25px;
+      border-radius: 8px;
+      border: 1px solid #fff;
+      background: #000;
+      color: #fff;
+      font-size: 1rem;
+    }
+
+    .login-form input::placeholder {
+      color: #ccc;
+    }
+
+    /* Submit Button */
+    .login-form button {
+      width: 100%;
+      padding: 12px 15px;
+      border: none;
+      border-radius: 8px;
+      background: #00ff00;
+      color: #000;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .login-form button:hover {
+      background: #fff;
+      color: #000;
+    }
+
+    /* Login Footer Text */
+    .login-container p {
+      color: #ccc;
+      margin-top: 20px;
+    }
+
+    .login-container p a {
+      color: #00ff00;
+      text-decoration: none;
+    }
+
+    .login-container p a:hover {
+      text-decoration: underline;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .login-container {
+        margin: 120px 30px;
+        padding: 35px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .login-container {
+        margin: 100px 20px;
+        padding: 30px;
+      }
+
+      .logo {
+        font-size: 1.8rem;
+      }
+    }
