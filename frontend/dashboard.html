@@ -3,170 +3,136 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - PhishX</title>
+    <title>PhishX - Phishing URL Checker</title>
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
     <style>
         body {
             background-color: #000;
             font-family: 'Inter', sans-serif;
         }
-        .glow-green {
-            box-shadow: 0 0 15px #0f0, 0 0 10px #0f0 inset;
-            border: 2px solid #0f0;
-        }
         .glow-red {
             box-shadow: 0 0 15px #f00, 0 0 10px #f00 inset;
             border: 2px solid #f00;
         }
-        .text-glow-green {
-            text-shadow: 0 0 8px #0f0;
-        }
         .text-glow-red {
             text-shadow: 0 0 8px #f00;
         }
-        .notification-box {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 1000;
-            padding: 15px 25px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-            transform: translateX(120%);
-            transition: transform 0.5s ease-in-out;
-            background-color: #1a1a1a;
-            color: #eee;
+        .container-glow-red {
+            box-shadow: 0 0 20px #f00;
         }
-        .notification-box.show {
-            transform: translateX(0);
+        .glow-green {
+            box-shadow: 0 0 15px #0f0, 0 0 10px #0f0 inset;
+            border: 2px solid #0f0;
         }
-        .notification-box.error {
-            border-color: #f00;
-            color: #f00;
-            box-shadow: 0 0 15px #f00;
-        }
-        .notification-box.success {
-            border-color: #0f0;
-            color: #0f0;
-            box-shadow: 0 0 15px #0f0;
+        .text-glow-green {
+            text-shadow: 0 0 8px #0f0;
         }
     </style>
 </head>
-<body class="flex items-center justify-center min-h-screen p-4">
+<body class="flex items-center justify-center min-h-screen p-4 bg-black">
 
-    <!-- Notification Box -->
-    <div id="notification-box" class="notification-box"></div>
+    <main class="w-full max-w-xl p-8 rounded-lg container-glow-red">
+        <header class="mb-8 text-center">
+            <h1 class="text-5xl font-extrabold text-red-500 text-glow-red">PHISHX</h1>
+        </header>
 
-    <!-- Main Content Container -->
-    <main class="w-full max-w-2xl">
-        <div class="bg-gray-900 p-8 rounded-lg glow-green">
-            <header class="flex justify-between items-center mb-6">
-                <h1 class="text-3xl font-bold text-white text-glow-green">PhishX Dashboard</h1>
-                <button id="logout-button" class="bg-transparent text-white px-4 py-2 rounded glow-red transition duration-300 hover:text-gray-200">
-                    Log Out
+        <section class="mb-6 text-center text-white">
+            <p>Enter a URL below to check if it's safe.</p>
+        </section>
+
+        <div class="space-y-6">
+            <div class="flex">
+                <input
+                    type="url"
+                    id="url-input"
+                    class="w-full px-4 py-3 text-lg text-white placeholder-gray-500 bg-gray-900 rounded-l-lg glow-red focus:outline-none"
+                    placeholder="https://web.whatsapp.com/"
+                    required
+                />
+                <button
+                    id="check-button"
+                    class="px-8 py-3 text-lg font-bold text-white uppercase bg-red-600 rounded-r-lg hover:bg-red-700 transition duration-300"
+                >
+                    Check URL
                 </button>
-            </header>
-            
-            <div class="space-y-4 text-white">
-                <p class="text-lg">
-                    Welcome, <span id="user-name" class="font-semibold text-glow-green">...</span>!
-                </p>
-                <p class="text-gray-400">
-                    Your email: <span id="user-email" class="font-medium text-gray-200">...</span>
-                </p>
             </div>
-            
-            <div id="loading-spinner" class="mt-8 flex justify-center items-center">
-                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-400"></div>
+
+            <div
+                id="result-box"
+                class="flex items-center justify-center p-8 text-3xl font-bold text-center text-white bg-gray-900 rounded-lg glow-red min-h-40"
+            >
+                <span id="result-message"></span>
             </div>
+
+            <p id="error-message" class="mt-4 text-center text-red-500 text-glow-red" style="display: none;">
+                Could not connect to the backend server. Make sure it is running.
+            </p>
         </div>
     </main>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlInput = document.getElementById('url-input');
+            const checkButton = document.getElementById('check-button');
+            const resultBox = document.getElementById('result-box');
+            const resultMessage = document.getElementById('result-message');
+            const errorMessage = document.getElementById('error-message');
 
-    <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+            checkButton.addEventListener('click', async () => {
+                const url = urlInput.value.trim();
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // Your web app's Firebase configuration
-        const firebaseConfig = {
-          apiKey: "AIzaSyDsHi01G38eAIaZ0X8nQY9lMBzyVO_Nfvo",
-          authDomain: "phishx-73716.firebaseapp.com",
-          projectId: "phishx-73716",
-          storageBucket: "phishx-73716.firebasestorage.app",
-          messagingSenderId: "709657466368",
-          appId: "1:709657466368:web:680e2f3d6b8b7611c82ae5"
-        };
-        const appId = firebaseConfig.projectId;
-
-        // Initialize Firebase
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        const userNameSpan = document.getElementById('user-name');
-        const userEmailSpan = document.getElementById('user-email');
-        const logoutButton = document.getElementById('logout-button');
-        const loadingSpinner = document.getElementById('loading-spinner');
-        const notificationBox = document.getElementById('notification-box');
-
-        function showNotification(message, isError) {
-            notificationBox.textContent = message;
-            notificationBox.classList.remove('success', 'error');
-            notificationBox.classList.add(isError ? 'error' : 'success');
-            notificationBox.classList.add('show');
-            setTimeout(() => {
-                notificationBox.classList.remove('show');
-            }, 5000);
-        }
-
-        // --- AUTHENTICATION STATE CHANGE LISTENER ---
-        // Redirects unauthenticated users and loads user data for authenticated ones.
-        onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                // User is signed in. Fetch their details.
-                try {
-                    const userDocRef = doc(db, `artifacts/${appId}/users/${user.uid}`);
-                    const userDoc = await getDoc(userDocRef);
-
-                    if (userDoc.exists()) {
-                        const userData = userDoc.data();
-                        userNameSpan.textContent = userData.name;
-                        userEmailSpan.textContent = userData.email;
-                    } else {
-                        // Document doesn't exist, use data from auth profile
-                        userNameSpan.textContent = user.displayName || 'User';
-                        userEmailSpan.textContent = user.email;
-                        console.log("No user document found in Firestore. Displaying basic profile info.");
-                    }
-                } catch (error) {
-                    console.error("Error fetching user document:", error);
-                    showNotification("Failed to load user data.", true);
-                    userNameSpan.textContent = user.displayName || 'User';
-                    userEmailSpan.textContent = user.email;
-                } finally {
-                    loadingSpinner.style.display = 'none';
+                if (url === "") {
+                    resultMessage.textContent = "Please enter a URL.";
+                    resultBox.classList.remove('glow-green');
+                    resultBox.classList.add('glow-red');
+                    return;
                 }
-            } else {
-                // User is signed out. Redirect to the login page.
-                console.log("No user signed in. Redirecting to login page.");
-                window.location.href = "login.html";
-            }
-        });
 
-        // --- LOGOUT FUNCTIONALITY ---
-        logoutButton.addEventListener('click', async () => {
-            try {
-                await signOut(auth);
-                // The onAuthStateChanged listener will handle the redirect
-            } catch (error) {
-                showNotification(error.message, true);
-                console.error("Logout error:", error);
-            }
+                resultMessage.textContent = "Checking...";
+                resultBox.classList.remove('glow-green');
+                resultBox.classList.add('glow-red');
+                errorMessage.style.display = 'none';
+
+                try {
+                    // This is a placeholder for your actual backend API call.
+                    // You will need to replace this URL with the correct one once your backend is running.
+                    const backendEndpoint = "http://localhost:5000/check_phishing"; 
+
+                    const response = await fetch(backendEndpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ url: url }),
+                    });
+
+                    if (!response.ok) {
+                        // Throw an error if the server response is not okay (e.g., 404, 500)
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+
+                    // Update the UI based on the response from the backend
+                    if (data.is_phishing) {
+                        resultMessage.textContent = "Warning: Phishing URL detected! ⚠️";
+                        resultBox.classList.remove('glow-green');
+                        resultBox.classList.add('glow-red');
+                    } else {
+                        resultMessage.textContent = "Safe: This URL is not a known phishing site. ✅";
+                        resultBox.classList.remove('glow-red');
+                        resultBox.classList.add('glow-green');
+                    }
+
+                } catch (error) {
+                    console.error('Error connecting to the backend:', error);
+                    // Display the error message from the image
+                    resultMessage.textContent = "Error";
+                    resultBox.classList.remove('glow-green');
+                    resultBox.classList.add('glow-red');
+                    errorMessage.style.display = 'block';
+                }
+            });
         });
     </script>
 </body>
